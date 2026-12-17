@@ -23,11 +23,25 @@ TEXT = (
 )
 
 
-def main() -> None:
-    words = TEXT.split()
-    assert 1 <= len(TEXT) <= 280, f"char count out of gate: {len(TEXT)}"
+def validate_entry(text: str) -> list[str]:
+    """Validate the one-reply entry against the bounty gates.
+
+    Returns the word list so callers can report the count. The reply
+    must be a single line (it is one group-chat message), carry no
+    leading/trailing whitespace, fit 1-280 characters, and stay at
+    or under the 25-word limit.
+    """
+    words = text.split()
+    assert text.strip(), "entry must not be only whitespace"
+    assert text == text.strip(), "entry must not have edge whitespace"
+    assert "\n" not in text and "\r" not in text, "entry must be one line"
+    assert 1 <= len(text) <= 280, f"char count out of gate: {len(text)}"
     assert len(words) <= 25, f"word count over limit: {len(words)}"
-    assert TEXT.strip(), "entry must not be only whitespace"
+    return words
+
+
+def main() -> None:
+    words = validate_entry(TEXT)
 
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
